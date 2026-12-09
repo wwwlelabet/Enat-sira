@@ -1,151 +1,1539 @@
-import asyncio
-import base64
-import sqlite3
-from aiohttp import web
-from aiogram import Bot, Dispatcher, types, F
-from aiogram.filters import CommandStart
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, BufferedInputFile
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Enat Sira</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0b1315;
+      color: #f3f7f6;
+      padding-bottom: 95px;
+      line-height: 1.4;
+    }
+    /* Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #0b1315;
+      border-bottom: 1px solid #1e3137;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #059669;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .notif-btn {
+      position: relative;
+      background: #132024;
+      border: 1px solid #1e3137;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+    .lang-select {
+      background: #132024;
+      color: #e5e7eb;
+      border: 1px solid #1e3137;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    /* Main Container */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .hidden { display: none !important; }
+    .section-space > * + * { margin-top: 16px; }
 
-# ==================== CONFIGURATION ====================
-BOT_TOKEN = "YOUR_TELEGRAM_BOT_TOKEN_HERE"     # ከ @BotFather ያገኙትን ቶክን እዚህ ያስገቡ
-WEBAPP_URL = "https://your-domain.com"         # index.html የተጫነበት HTTPS ሊንክ
-ADMIN_CHANNEL = "@YoniWebBotHub"               # የክፍያ ደረሰኝ እና ዊዝድሮዋል ጥያቄዎች የሚገቡበት
-SOURCE_BROADCAST_CHANNEL = "@ethio_online_work_et"  # እዚህ ቻናል ላይ ሲፖስቱ በቀጥታ ለሁሉም ይላካል (ለዩዘር አይታይም)
-OFFICIAL_CHANNEL = "@Enatsira"                 # ተጠቃሚዎች ጆይን የሚሉት ኦፊሴላዊ ቻናል
-ADMIN_PASS = "46161962"
+    /* Welcome Row */
+    .welcome-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .text-muted { color: #9ca3af; font-size: 12px; }
+    .user-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+    .username { font-size: 17px; font-weight: 800; color: #fff; }
+    .phone-badge {
+      background: #132024;
+      border: 1px solid #1e3137;
+      color: #10b981;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+    }
+    .bonus-pill {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 99px;
+    }
 
-bot = Bot(token=BOT_TOKEN)
-dp = Dispatcher()
+    /* Emerald Balance Card */
+    .emerald-card {
+      background: linear-gradient(145deg, #059669 0%, #047857 55%, #064e3b 100%);
+      border-radius: 22px;
+      padding: 20px;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .bal-label { font-size: 12px; color: #d1fae5; }
+    .bal-amount { font-size: 30px; font-weight: 800; color: #fff; margin: 4px 0 14px; }
+    .withdrawable-box {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+    .bal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 12px;
+    }
 
-# ==================== DATABASE ====================
-def init_db():
-    conn = sqlite3.connect("enatsira.db")
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            user_id INTEGER PRIMARY KEY,
-            username TEXT,
-            referred_by INTEGER
-        )
-    """)
-    conn.commit()
-    conn.close()
+    /* Surface Card */
+    .card {
+      background: #132024;
+      border: 1px solid #1e3137;
+      border-radius: 18px;
+      padding: 16px;
+    }
 
-def save_user(user_id, username, ref_id=None):
-    conn = sqlite3.connect("enatsira.db")
-    exists = conn.execute("SELECT 1 FROM users WHERE user_id = ?", (user_id,)).fetchone()
-    if not exists:
-        conn.execute("INSERT INTO users (user_id, username, referred_by) VALUES (?, ?, ?)", (user_id, username, ref_id))
-        conn.commit()
-    conn.close()
+    /* Betting Sliding Promo & Countdown */
+    .promo-card {
+      background: linear-gradient(135deg, #172724 0%, #132024 60%, #231e14 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.5);
+      border-radius: 20px;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .promo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .badge-gold {
+      background: #f59e0b;
+      color: #000;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .badge-live { color: #10b981; font-size: 11px; font-weight: 800; }
+    .slide-frame {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0b1315;
+      border: 1px solid #1e3137;
+      margin-bottom: 10px;
+    }
+    .slide-img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      display: block;
+    }
+    .slide-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #374151;
+    }
+    .dot.active {
+      width: 18px;
+      background: #f59e0b;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+      text-align: center;
+    }
+    .cd-box {
+      background: #0b1315;
+      border: 1px solid #1e3137;
+      border-radius: 12px;
+      padding: 8px 4px;
+    }
+    .cd-num { font-size: 18px; font-weight: 800; color: #f59e0b; font-family: monospace; }
+    .cd-lbl { font-size: 10px; color: #9ca3af; }
+    .winner-list {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .winner-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
 
-def get_all_users():
-    conn = sqlite3.connect("enatsira.db")
-    rows = conn.execute("SELECT user_id FROM users").fetchall()
-    conn.close()
-    return [r[0] for r in rows]
+    /* 4-Button Grid */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .action-btn {
+      background: #132024;
+      border: 1px solid #1e3137;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      color: #fff;
+      cursor: pointer;
+    }
+    .action-btn:active { transform: scale(0.97); }
+    .icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
 
-# ==================== 5 INLINE WEBAPP BUTTONS (EXACT SCREENSHOT LAYOUT) ====================
-def build_main_menu_keyboard(user_id: int):
-    base = f"{WEBAPP_URL}?uid={user_id}"
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(text="🟢 Open Rewards App", web_app=WebAppInfo(url=f"{base}&tab=home"))
-            ],
-            [
-                InlineKeyboardButton(text="💰 Deposit", web_app=WebAppInfo(url=f"{base}&tab=deposit")),
-                InlineKeyboardButton(text="💸 Withdraw", web_app=WebAppInfo(url=f"{base}&tab=withdraw"))
-            ],
-            [
-                InlineKeyboardButton(text="📊 Statistics", web_app=WebAppInfo(url=f"{base}&tab=guide")),
-                InlineKeyboardButton(text="👥 Referral", web_app=WebAppInfo(url=f"{base}&tab=profile"))
-            ]
-        ]
-    )
+    /* Buttons & Inputs */
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #000;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .btn-emerald {
+      width: 100%;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .btn-copy {
+      background: rgba(16, 185, 129, 0.18);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-del {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .input-box {
+      width: 100%;
+      background: #0b1315;
+      border: 1px solid #1e3137;
+      color: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
 
-@dp.message(CommandStart())
-async def cmd_start(message: types.Message):
-    user_id = message.from_user.id
-    username = message.from_user.first_name or "User"
-    args = message.text.split()
-    ref_id = int(args[1]) if len(args) > 1 and args[1].isdigit() and int(args[1]) != user_id else None
+    /* Alert Boxes */
+    .alert-reject {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1.5px solid #ef4444;
+      color: #fecaca;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .alert-pending {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1.5px solid #f59e0b;
+      color: #fde68a;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.5;
+    }
 
-    save_user(user_id, username, ref_id)
+    /* Investment Level Cards */
+    .level-card {
+      background: #132024;
+      border: 1px solid #1e3137;
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .level-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .level-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(245, 158, 11, 0.2);
+      color: #f59e0b;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .level-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid #1e3137;
+      padding-top: 10px;
+      font-size: 12px;
+      text-align: center;
+    }
 
-    await message.answer(
-        "🌟 **Enat Sira**\n\n"
-        "ከታች ካሉት አማራጮች አንዱን በመጫን ወደ አፕሊኬሽኑ ይግቡ፦",
-        reply_markup=build_main_menu_keyboard(user_id),
-        parse_mode="Markdown"
-    )
+    /* Bottom Fixed Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #0f1a1d;
+      border-top: 1px solid #1e3137;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 10px 4px 16px;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .nav-item.active { color: #10b981; }
+    .nav-icon { font-size: 17px; }
 
-# ==================== AUTO-FORWARD CHANNEL POSTS TO ALL BOT USERS (HIDDEN SOURCE) ====================
-@dp.channel_post()
-async def handle_channel_broadcast(post: types.Message):
-    # Check if the post came from @ethio_online_work_et
-    if post.chat.username and f"@{post.chat.username.lower()}" == SOURCE_BROADCAST_CHANNEL.lower():
-        users = get_all_users()
-        for uid in users:
-            try:
-                # copy_message sends the exact content WITHOUT showing "Forwarded from @ethio_online_work_et"
-                await bot.copy_message(
-                    chat_id=uid,
-                    from_chat_id=post.chat.id,
-                    message_id=post.message_id,
-                    reply_markup=build_main_menu_keyboard(uid)
-                )
-                await asyncio.sleep(0.05)
-            except Exception:
-                pass
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(11, 19, 21, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
 
-# ==================== WEB API FOR RECEIPTS & NOTIFICATIONS ====================
-async def api_submit_deposit(request):
-    data = await request.json()
-    caption = (
-        f"💰 **አዲስ የዲፖዚት ጥያቄ (Deposit)**\n\n"
-        f"👤 ስም: {data.get('username')}\n"
-        f"📞 ስልክ: `{data.get('phone')}`\n"
-        f"🏆 ደረጃ: **{data.get('levelName')}**\n"
-        f"💵 መጠን: **{data.get('amount')} ETB**"
-    )
-    receipt_b64 = data.get("receiptImg", "")
-    if "," in receipt_b64:
-        img_bytes = base64.b64decode(receipt_b64.split(",")[1])
-        photo = BufferedInputFile(img_bytes, filename="receipt.jpg")
-        await bot.send_photo(chat_id=ADMIN_CHANNEL, photo=photo, caption=caption, parse_mode="Markdown")
-    else:
-        await bot.send_message(chat_id=ADMIN_CHANNEL, text=caption, parse_mode="Markdown")
-    return web.json_response({"ok": True})
+  <!-- Registration Modal -->
+  <div id="registerModal" class="modal-overlay hidden">
+    <div class="card" style="width:100%; max-width:380px; text-align:center;">
+      <div class="brand-logo" style="width:56px; height:56px; font-size:20px; margin:0 auto 12px;">ES</div>
+      <h2 style="font-size:20px; font-weight:800;">Enat Sira</h2>
+      <p class="text-muted" style="margin:4px 0 14px;">ይመዝገቡ እና 500 ETB ዌልካም ቦነስ ያግኙ</p>
+      
+      <div style="text-align:left;">
+        <label class="text-muted">ሙሉ ስም (ፊደል ብቻ / Letters Only)</label>
+        <input id="regName" class="input-box" type="text" placeholder="ምሳሌ: Selamawit" oninput="enforceLettersOnly(this)" />
 
-async def api_submit_withdraw(request):
-    data = await request.json()
-    caption = (
-        f"🏦 **የወጪ ጥያቄ (Withdraw)**\n\n"
-        f"👤 ስም: {data.get('username')}\n"
-        f"📞 ስልክ: `{data.get('phone')}`\n"
-        f"💳 ባንክ: **{data.get('method')}**\n"
-        f"🔢 አካውንት: `{data.get('account')}`\n"
-        f"💵 መጠን: **{data.get('amount')} ETB**"
-    )
-    await bot.send_message(chat_id=ADMIN_CHANNEL, text=caption, parse_mode="Markdown")
-    return web.json_response({"ok": True})
+        <label class="text-muted">ስልክ ቁጥር (10 አሃዝ ብቻ — ምሳሌ: 0912******)</label>
+        <input id="regPhone" class="input-box" type="tel" inputmode="numeric" maxlength="10" placeholder="0912******" oninput="enforceDigitsOnly(this, 10)" />
 
-async def serve_index(request):
-    return web.FileResponse("index.html")
+        <label class="text-muted">የይለፍ ቃል (እስከ 6 ቁጥር ብቻ / Max 6 Digits)</label>
+        <input id="regPassword" class="input-box" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" oninput="enforceDigitsOnly(this, 6)" />
+      </div>
 
-async def main():
-    init_db()
-    app = web.Application(client_max_size=10 * 1024 * 1024)
-    app.router.add_get("/", serve_index)
-    app.router.add_post("/api/deposit", api_submit_deposit)
-    app.router.add_post("/api/withdraw", api_submit_withdraw)
+      <button onclick="registerUser()" class="btn-emerald" style="margin-top:6px;">ይመዝገቡ (Register)</button>
+    </div>
+  </div>
 
-    runner = web.AppRunner(app)
-    await runner.setup()
-    site = web.TCPSite(runner, "0.0.0.0", 8080)
-    await site.start()
-    print("Enat Sira Bot & Mini App Server Running...")
-    await dp.start_polling(bot)
+  <!-- Notifications Modal -->
+  <div id="notifModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('notifModal')">
+    <div class="card" style="width:100%; max-width:400px; max-height:80vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:16px; font-weight:800; color:#f59e0b;">🔔 ማሳወቂያዎች (Notifications)</h3>
+        <button onclick="closeModal('notifModal')" class="btn-copy">ዝጋ</button>
+      </div>
+      <div id="notifListContainer" class="section-space"></div>
+    </div>
+  </div>
 
-if __name__ == "__main__":
-    asyncio.run(main())
+  <!-- Secret Admin Password Modal (46161962) -->
+  <div id="adminPassModal" class="modal-overlay hidden">
+    <div class="card" style="width:100%; max-width:320px; text-align:center;">
+      <h3 style="color:#f59e0b; margin-bottom:12px;">Admin Panel</h3>
+      <input id="adminPassInput" class="input-box" type="password" inputmode="numeric" placeholder="Password" style="text-align:center;" />
+      <div style="display:flex; gap:8px;">
+        <button onclick="closeModal('adminPassModal')" class="btn-copy" style="flex:1; padding:10px;">Close</button>
+        <button onclick="verifyAdmin()" class="btn-gold" style="flex:1; padding:10px;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Delete Verification Modal (Password: 18181481) -->
+  <div id="deleteAuthModal" class="modal-overlay hidden">
+    <div class="card" style="width:100%; max-width:320px; text-align:center; border-color:#ef4444;">
+      <h3 style="color:#f87171; margin-bottom:6px;">🗑️ ለማጥፋት የይለፍ ቃል ያስገቡ</h3>
+      <p class="text-muted" style="margin-bottom:10px;">Enter Delete Password</p>
+      <input id="deletePassInput" class="input-box" type="password" inputmode="numeric" placeholder="••••••••" style="text-align:center;" />
+      <div style="display:flex; gap:8px;">
+        <button onclick="closeModal('deleteAuthModal')" class="btn-copy" style="flex:1; padding:10px;">ዝጋ</button>
+        <button onclick="confirmProtectedDelete()" class="btn-gold" style="flex:1; padding:10px; background:#ef4444; color:#fff;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Zoom Modal -->
+  <div id="zoomModal" class="modal-overlay hidden" onclick="closeModal('zoomModal')">
+    <img id="zoomedImg" src="" alt="Receipt" style="max-width:100%; max-height:80vh; border-radius:14px;" />
+  </div>
+
+  <!-- Top Header -->
+  <header class="top-header">
+    <div onclick="handleSecretAdminTap()" class="brand-box">
+      <div class="brand-logo">ES</div>
+      <span class="brand-name">Enat Sira</span>
+    </div>
+
+    <div class="header-actions">
+      <button onclick="openNotifications()" class="notif-btn" title="Notifications">
+        🔔
+        <span id="notifBadgeCount" class="notif-badge">1</span>
+      </button>
+
+      <select id="langSelect" onchange="changeLanguage(this.value)" class="lang-select">
+        <option value="am">አማርኛ</option>
+        <option value="en">English</option>
+        <option value="om">Oromiffa</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== HOME TAB ==================== -->
+    <section id="tab-home" class="section-space">
+      <div class="welcome-row">
+        <div>
+          <p id="lblWelcome" class="text-muted">እንኳን ደህና መጡ</p>
+          <div class="user-row">
+            <span id="displayUsername" class="username">User</span>
+            <span id="displayPhone" class="phone-badge">0912******</span>
+          </div>
+        </div>
+        <span class="bonus-pill">+500 ETB Bonus</span>
+      </div>
+
+      <!-- Main Emerald Card -->
+      <div class="emerald-card">
+        <p id="lblMainBal" class="bal-label">ዋና ተቀማጭ ሂሳብ (Main Balance)</p>
+        <h2 class="bal-amount"><span id="mainBalanceVal">500</span> ETB</h2>
+
+        <div class="withdrawable-box">
+          <span id="lblDailyInc" style="color:#d1fae5;">ሊወጣ የሚችል የቀን ገቢ</span>
+          <strong style="font-size:15px;"><span id="withdrawableVal">0</span> ETB</strong>
+        </div>
+
+        <div class="bal-grid">
+          <div>
+            <p id="lblTotalEarned" style="color:#a7f3d0;">አጠቃላይ ገቢ</p>
+            <strong style="font-size:14px;"><span id="totalEarnedVal">0</span> ETB</strong>
+          </div>
+          <div style="text-align:right;">
+            <p id="lblActiveLvl" style="color:#a7f3d0;">የአሁኑ ደረጃ</p>
+            <strong id="activeLevelText" style="font-size:14px;">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sliding Promo Carousel & Live Countdown Timer -->
+      <div class="promo-card">
+        <div class="promo-top">
+          <span class="badge-gold">🏆 20,000 ETB TOURNAMENT</span>
+          <span class="badge-live">● LIVE</span>
+        </div>
+
+        <div id="promoSlideBox" class="slide-frame hidden">
+          <img id="promoSlideImg" src="" alt="Promo" class="slide-img" />
+        </div>
+        <div id="promoDots" class="slide-dots"></div>
+
+        <h3 id="promoTitleDisplay" style="font-size:14px; font-weight:800;">የ 20,000 ብር ታላቅ የሽልማት ውድድር!</h3>
+        <p id="promoDescDisplay" class="text-muted" style="margin-top:3px;">እስከ 10,000 ብር ዲፖዚት ለሚያደርጉ ልዩ ሽልማት።</p>
+
+        <div class="countdown-grid">
+          <div class="cd-box"><div id="cdDays" class="cd-num">06</div><div class="cd-lbl">ቀን</div></div>
+          <div class="cd-box"><div id="cdHours" class="cd-num">23</div><div class="cd-lbl">ሰዓት</div></div>
+          <div class="cd-box"><div id="cdMins" class="cd-num">59</div><div class="cd-lbl">ደቂቃ</div></div>
+          <div class="cd-box"><div id="cdSecs" class="cd-num" style="color:#10b981;">59</div><div class="cd-lbl">ሰከንድ</div></div>
+        </div>
+
+        <div class="winner-list">
+          <div style="color:#fcd34d; font-weight:700; font-size:11px; margin-bottom:4px;">🏅 ዛሬ የተሸለሙ እና እየመሩ ያሉ፦</div>
+          <div class="winner-row"><span>🥇 <strong>Selam</strong> (0911******)</span><strong style="color:#f59e0b;">10,000 ETB</strong></div>
+          <div class="winner-row"><span>🥈 <strong>Dawit</strong> (0923******)</span><span style="color:#10b981;">7,000 ETB</span></div>
+          <div class="winner-row"><span>🥉 <strong>Hanna</strong> (0712******)</span><span style="color:#10b981;">5,000 ETB</span></div>
+        </div>
+      </div>
+
+      <!-- Tasks & 4 Action Buttons -->
+      <div>
+        <h3 style="font-size:14px; font-weight:700;">Tasks / ተግባራት</h3>
+        <div class="action-grid">
+          <button onclick="switchTab('tasks')" class="action-btn">
+            <div class="icon-box">▶</div>
+            <div style="font-weight:700; font-size:14px;">Task</div>
+            <div class="text-muted">+10 ETB (YouTube/TikTok)</div>
+          </button>
+
+          <button onclick="switchTab('deposit')" class="action-btn">
+            <div class="icon-box">💳</div>
+            <div style="font-weight:700; font-size:14px;">Deposit</div>
+            <div class="text-muted">Min 500 ETB</div>
+          </button>
+
+          <button onclick="switchTab('withdraw')" class="action-btn">
+            <div class="icon-box">🏦</div>
+            <div style="font-weight:700; font-size:14px;">Withdraw</div>
+            <div class="text-muted">Min 100 ETB</div>
+          </button>
+
+          <button onclick="switchTab('profile')" class="action-btn">
+            <div class="icon-box">👥</div>
+            <div style="font-weight:700; font-size:14px;">Invite Friends</div>
+            <div style="color:#10b981; font-size:11px;">20% First Deposit Bonus</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Full Guide Card -->
+      <button onclick="switchTab('guide')" class="card" style="width:100%; display:flex; align-items:center; gap:12px; text-align:left; color:#fff; cursor:pointer;">
+        <div class="icon-box" style="margin-bottom:0;">📘</div>
+        <div>
+          <div style="font-weight:700; font-size:14px;">Full Guide</div>
+          <div class="text-muted">About the Work / ስለ ስራው</div>
+        </div>
+      </button>
+
+      <!-- Telegram Channel Join -->
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:rgba(14,165,233,0.4);">
+        <div>
+          <div style="font-weight:700; font-size:14px;">📢 @Enatsira</div>
+          <div class="text-muted">ከ 1,900+ ሰብስክራይበሮች ጋር ይቀላቀሉ</div>
+        </div>
+        <a href="https://t.me/Enatsira" target="_blank" class="btn-gold" style="text-decoration:none;">Join Channel</a>
+      </div>
+
+      <!-- Investment Levels -->
+      <div>
+        <h3 style="font-size:16px; font-weight:800; margin-bottom:4px;">Investment Levels</h3>
+        <p class="text-muted" style="margin-bottom:12px;">10% Daily Return for 5 Years</p>
+        <div id="homeLevelsContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TASKS TAB ==================== -->
+    <section id="tab-tasks" class="section-space hidden">
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+        <button onclick="filterTasks('all')" class="btn-gold">All</button>
+        <button onclick="filterTasks('youtube')" class="btn-copy">YouTube</button>
+        <button onclick="filterTasks('tiktok')" class="btn-copy">TikTok</button>
+      </div>
+      <div id="tasksListContainer" class="section-space"></div>
+    </section>
+
+    <!-- ==================== DEPOSIT TAB ==================== -->
+    <section id="tab-deposit" class="section-space hidden">
+      <div class="card">
+        <h3 style="font-size:14px; font-weight:700; color:#10b981; margin-bottom:8px;">Select Investment Level</h3>
+        <div id="depositLevelGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+      </div>
+
+      <div class="card section-space">
+        <h3 style="font-size:14px; font-weight:700;">Payment Method (የክፍያ አካውንቶች)</h3>
+        <div id="paymentAccountsContainer" class="section-space"></div>
+      </div>
+
+      <div class="card section-space">
+        <div style="display:flex; justify-content:space-between; font-size:14px;">
+          <span class="text-muted">Deposit Amount:</span>
+          <strong id="selectedDepositAmount" style="color:#10b981;">500 ETB</strong>
+        </div>
+
+        <label style="display:block; border:2px dashed #059669; border-radius:14px; padding:16px; text-align:center; cursor:pointer;">
+          <input id="receiptInput" type="file" accept="image/*" class="hidden" onchange="previewReceipt(event)" />
+          <img id="receiptPreviewImg" src="" alt="Preview" class="hidden" style="max-height:150px; margin:0 auto 8px; border-radius:10px; border:1px solid #10b981;" />
+          <div id="receiptUploadIcon" style="font-size:24px; margin-bottom:4px;">📤</div>
+          <div id="receiptFileName" style="font-size:12px; color:#d1fae5;">Tap to upload payment screenshot</div>
+        </label>
+
+        <button onclick="submitDeposit()" class="btn-emerald">Submit Deposit</button>
+
+        <div id="depositStatusArea"></div>
+      </div>
+    </section>
+
+    <!-- ==================== WITHDRAW TAB ==================== -->
+    <section id="tab-withdraw" class="section-space hidden">
+      <div class="emerald-card">
+        <p class="bal-label">Withdrawable Daily Income</p>
+        <h2 class="bal-amount" style="margin-bottom:0;"><span id="withdrawPageBal">0</span> ETB</h2>
+      </div>
+
+      <div class="card">
+        <label class="text-muted">Payment Method</label>
+        <select id="withdrawMethod" class="input-box"></select>
+
+        <label class="text-muted">Withdraw Amount (Min 100 ETB)</label>
+        <input id="withdrawAmountInput" type="number" placeholder="100" class="input-box" />
+
+        <label class="text-muted">Account / Phone Number</label>
+        <input id="withdrawAccountInput" type="tel" maxlength="10" placeholder="0912******" class="input-box" oninput="enforceDigitsOnly(this, 10)" />
+
+        <button onclick="submitWithdraw()" class="btn-emerald">Submit Withdrawal</button>
+      </div>
+    </section>
+
+    <!-- ==================== FULL GUIDE TAB ==================== -->
+    <section id="tab-guide" class="section-space hidden">
+      <div class="card section-space">
+        <h3 style="font-size:16px; font-weight:800;">Enat Sira</h3>
+        <p class="text-muted" style="line-height:1.6;">
+          <strong>Enat Sira</strong> በክሪፕቶ ከረንሲ ግዢና ሽያጭ ትርፍ ላይ የተመሰረተ በየቀኑ <strong>10% ቋሚ ትርፍ</strong> የሚከፍል እና ለ <strong>5 ዓመት</strong> በጀት የተበጀተለት ታማኝ ፕላትፎርም ነው።
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== PROFILE TAB ==================== -->
+    <section id="tab-profile" class="section-space hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div>
+            <div id="profNameDisplay" style="font-size:17px; font-weight:800;">User</div>
+            <div id="profPhoneDisplay" style="font-size:12px; color:#10b981; font-family:monospace;">0912******</div>
+          </div>
+          <span id="userIdBadge" class="phone-badge">ID: 1001</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; border-top:1px solid #1e3137; padding-top:12px;">
+          <div style="background:#0b1315; padding:10px; border-radius:12px; text-align:center;">
+            <div class="text-muted">የእርስዎ ደረጃ (Level)</div>
+            <strong id="profLevelVal" style="color:#f59e0b; font-size:15px;">VIP 0</strong>
+          </div>
+          <div style="background:#0b1315; padding:10px; border-radius:12px; text-align:center;">
+            <div class="text-muted">የእርስዎ የቀን ገቢ</div>
+            <strong id="profDailyVal" style="color:#10b981; font-size:15px;">0 ETB</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Referral Link Box -->
+      <div class="card section-space">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:13px;">🔗 የሪፈራል ሊንክ (20% Bonus)</strong>
+          <span class="badge-gold">@Enatsira_bot</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input id="referralLinkInput" type="text" readonly class="input-box" style="margin:0; font-family:monospace; color:#10b981;" />
+          <button onclick="copyReferralLink()" class="btn-gold">Copy</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button onclick="shareToTelegram()" class="btn-emerald" style="background:#0284c7; padding:10px;">Telegram</button>
+          <button onclick="shareToWhatsApp()" class="btn-emerald" style="background:#16a34a; padding:10px;">WhatsApp</button>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="card">
+        <h4 style="font-size:14px; font-weight:700; margin-bottom:8px;">🔒 የይለፍ ቃል መቀየሪያ (እስከ 6 ቁጥር ብቻ)</h4>
+        <input id="oldPassInput" type="password" inputmode="numeric" maxlength="6" placeholder="የአሁኑ የይለፍ ቃል" class="input-box" oninput="enforceDigitsOnly(this, 6)" />
+        <input id="newPassInput" type="password" inputmode="numeric" maxlength="6" placeholder="አዲስ የይለፍ ቃል (እስከ 6 ቁጥር)" class="input-box" oninput="enforceDigitsOnly(this, 6)" />
+        <button onclick="changeUserPassword()" class="btn-emerald">የይለፍ ቃል ቀይር</button>
+      </div>
+
+      <!-- Feedback / Comment -->
+      <div class="card">
+        <h4 style="font-size:14px; font-weight:700; margin-bottom:8px;">💬 አስተያየት መስጫ (Send Feedback)</h4>
+        <textarea id="userFeedbackInput" rows="3" placeholder="አስተያየትዎን ወይም ጥያቄዎን እዚህ ይጻፉ..." class="input-box" style="resize:none;"></textarea>
+        <button onclick="sendUserFeedback()" class="btn-gold" style="width:100%; padding:11px;">አስተያየት ላክ (Submit)</button>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN PANEL TAB (Login: 46161962 | Delete: 18181481) ==================== -->
+    <section id="tab-admin" class="section-space hidden">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:#f59e0b;">
+        <strong style="color:#f59e0b;">🛡️ Admin Panel</strong>
+        <button onclick="switchTab('home')" class="btn-copy">Exit</button>
+      </div>
+
+      <!-- 1. Broadcast Notification -->
+      <div class="card">
+        <h4 style="color:#f59e0b; margin-bottom:8px;">1. ለሁሉም ተጠቃሚ ኖቲፊኬሽን መላኪያ</h4>
+        <input id="admNotifTitle" type="text" placeholder="ርዕስ (Title)" class="input-box" />
+        <textarea id="admNotifMsg" rows="2" placeholder="ለሁሉም ዩዘሮች የሚደርስ ጽሁፍ..." class="input-box"></textarea>
+        <button onclick="sendAdminNotification()" class="btn-emerald" style="margin-bottom:10px;">🔔 ኖቲፊኬሽን ለሁሉም ልቀቅ</button>
+        <div id="adminNotifManageList" class="section-space"></div>
+      </div>
+
+      <!-- 2. Sliding Promo Carousel & Countdown Timer -->
+      <div class="card">
+        <h4 style="color:#f59e0b; margin-bottom:8px;">2. የሚንቀሳቀስ ማስታወቂያ (ፎቶ እና ሰዓት ቆጣሪ)</h4>
+        <input id="admPromoTitle" type="text" placeholder="የማስታወቂያ ርዕስ" class="input-box" />
+        <input id="admPromoDesc" type="text" placeholder="ዝርዝር ጽሁፍ" class="input-box" />
+        <label class="text-muted">ፎቶ ይምረጡ</label>
+        <input type="file" accept="image/*" onchange="handleAdminPromoPhoto(event)" style="font-size:12px; margin:6px 0 10px; display:block;" />
+        
+        <label class="text-muted">የቆይታ ቀን ይምረጡ</label>
+        <select id="admTimerDuration" class="input-box">
+          <option value="1">1 ቀን (23:59:59)</option>
+          <option value="2">2 ቀን (1 ቀን 23:59:59)</option>
+          <option value="3">3 ቀን (2 ቀን 23:59:59)</option>
+          <option value="7" selected>7 ቀን / 1 ሳምንት (6 ቀን 23:59:59)</option>
+          <option value="30">1 ወር / 30 ቀን (29 ቀን 23:59:59)</option>
+        </select>
+        <div style="display:flex; gap:8px;">
+          <button onclick="saveAdminPromo()" class="btn-gold" style="flex:1; padding:11px;">ፎቶ እና ሰዓት ልቀቅ</button>
+          <button onclick="requestProtectedDelete('CLEAR_SLIDES', 0)" class="btn-del">ፎቶዎችን አጥፋ</button>
+        </div>
+      </div>
+
+      <!-- 3. Flexible Bank & Account Manager (Any Bank Name + Account + Owner: ዮሃንስ ክንዴ) -->
+      <div class="card">
+        <h4 style="color:#10b981; margin-bottom:8px;">3. የባንክ እና የክፍያ አካውንቶች መጨመሪያ</h4>
+        <input id="admNewBankName" type="text" placeholder="የባንኩ ስም (ምሳሌ: Telebirr / Awash / CBE)" class="input-box" />
+        <input id="admNewBankAcc" type="text" placeholder="የአካውንት ወይም ስልክ ቁጥር" class="input-box" />
+        <input id="admNewBankOwner" type="text" value="ዮሃንስ ክንዴ" placeholder="የሚተላለፍበት ስም (ዮሃንስ ክንዴ)" class="input-box" />
+        <button onclick="addAdminBankAccount()" class="btn-emerald" style="margin-bottom:10px;">+ ባንክ / አካውንት ጨምር</button>
+        <div id="adminBankList" class="section-space"></div>
+      </div>
+
+      <!-- 4. Add & Delete Tasks -->
+      <div class="card">
+        <h4 style="color:#10b981; margin-bottom:8px;">4. Add & Manage Tasks (+10 ETB)</h4>
+        <select id="admTaskPlatform" class="input-box">
+          <option value="youtube">YouTube</option>
+          <option value="tiktok">TikTok</option>
+          <option value="telegram">Telegram Channel</option>
+        </select>
+        <input id="admTaskTitle" type="text" placeholder="Task Title" class="input-box" />
+        <input id="admTaskUrl" type="url" placeholder="https://..." class="input-box" />
+        <button onclick="addAdminTask()" class="btn-gold" style="width:100%; padding:11px; margin-bottom:10px;">Add Task</button>
+        <div id="adminTaskManageList" class="section-space"></div>
+      </div>
+
+      <!-- 5. Deposit & Withdraw Requests + Clear History Button -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="color:#f59e0b;">5. Deposit & Withdraw History</h4>
+          <button onclick="requestProtectedDelete('CLEAR_PROCESSED_REQUESTS', 0)" class="btn-del">🗑️ Accept/Reject ታሪክ አጽዳ</button>
+        </div>
+        <div id="adminRequestsContainer" class="section-space"></div>
+      </div>
+
+      <!-- 6. User Feedbacks + Delete Button -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="color:#10b981;">6. የደንበኞች አስተያየት (Feedbacks)</h4>
+          <button onclick="requestProtectedDelete('CLEAR_ALL_FEEDBACKS', 0)" class="btn-del">🗑️ ሁሉንም አጽዳ</button>
+        </div>
+        <div id="adminFeedbackContainer" class="section-space"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom 5-Button Navigation -->
+  <nav class="bottom-nav">
+    <button onclick="switchTab('home')" id="nav-home" class="nav-item active">
+      <span class="nav-icon">🏠</span>
+      <span id="navLblHome">Home</span>
+    </button>
+    <button onclick="switchTab('deposit')" id="nav-deposit" class="nav-item">
+      <span class="nav-icon">💳</span>
+      <span id="navLblDeposit">Deposit</span>
+    </button>
+    <button onclick="switchTab('withdraw')" id="nav-withdraw" class="nav-item">
+      <span class="nav-icon">🏦</span>
+      <span id="navLblWithdraw">Withdraw</span>
+    </button>
+    <button onclick="switchTab('guide')" id="nav-guide" class="nav-item">
+      <span class="nav-icon">📘</span>
+      <span id="navLblGuide">Full Guide</span>
+    </button>
+    <button onclick="switchTab('profile')" id="nav-profile" class="nav-item">
+      <span class="nav-icon">👤</span>
+      <span id="navLblProfile">Profile</span>
+    </button>
+  </nav>
+
+  <script>
+    const VIP_LEVELS = [
+      { id: 1, name: "VIP 1 - Starter", invest: 500, daily: 50, monthly: 1500, yearly: 18250 },
+      { id: 2, name: "VIP 2 - Bronze", invest: 1000, daily: 100, monthly: 3000, yearly: 36500 },
+      { id: 3, name: "VIP 3 - Silver", invest: 2000, daily: 200, monthly: 6000, yearly: 73000 },
+      { id: 4, name: "VIP 4 - Silver Plus", invest: 2500, daily: 250, monthly: 7500, yearly: 91250 },
+      { id: 5, name: "VIP 5 - Gold", invest: 5000, daily: 500, monthly: 15000, yearly: 182500 },
+      { id: 6, name: "VIP 6 - Gold Plus", invest: 7000, daily: 700, monthly: 21000, yearly: 255500 },
+      { id: 7, name: "VIP 7 - Platinum", invest: 10000, daily: 1000, monthly: 30000, yearly: 365000 },
+      { id: 8, name: "VIP 8 - Diamond", invest: 15000, daily: 1500, monthly: 45000, yearly: 547500 },
+      { id: 9, name: "VIP 9 - Emerald", invest: 20000, daily: 2000, monthly: 60000, yearly: 730000 },
+      { id: 10, name: "VIP 10 - Master", invest: 22000, daily: 2200, monthly: 66000, yearly: 803000 },
+      { id: 11, name: "VIP 11 - Grand Master", invest: 30000, daily: 3000, monthly: 90000, yearly: 1095000 },
+      { id: 12, name: "VIP 12 - Royal Crown", invest: 40000, daily: 4000, monthly: 120000, yearly: 1460000 }
+    ];
+
+    let appState = JSON.parse(localStorage.getItem('enatSiraV9')) || {
+      registered: false,
+      userId: Math.floor(100000 + Math.random() * 900000),
+      username: "EnatMember",
+      phone: "0912000000",
+      password: "",
+      mainBalance: 500,
+      withdrawable: 0,
+      totalEarned: 0,
+      activeLevel: 0,
+      selectedDepositLevel: 1,
+      depositStatus: "NONE",
+      depositDeadline: 0,
+      promo: {
+        title: "የ 20,000 ብር ታላቅ የሽልማት ውድድር!",
+        desc: "እስከ 10,000 ብር ዲፖዚት ለሚያደርጉ ልዩ ሽልማት።",
+        slides: [],
+        endTime: Date.now() + (6 * 86400 + 23 * 3600 + 59 * 60 + 59) * 1000
+      },
+      notifications: [
+        { id: 1, title: "እንኳን ወደ Enat Sira በደህና መጡ!", body: "500 ብር ዌልካም ቦነስ ተሰጥቶዎታል። በቀን 10% ትርፍ ማግኘት ይጀምሩ!", time: "አሁን" }
+      ],
+      unreadNotifs: 1,
+      feedbacks: [],
+      banks: [
+        { id: 1, name: "Telebirr • ቴሌብር", account: "0976217224", owner: "ዮሃንስ ክንዴ" },
+        { id: 2, name: "Bank of Abyssinia • አቢሲኒያ ባንክ", account: "78074318", owner: "ዮሃንስ ክንዴ" },
+        { id: 3, name: "CBE • ንግድ ባንክ", account: "1000275845300", owner: "ዮሃንስ ክንዴ" },
+        { id: 4, name: "Bunna Bank • ቡና ባንክ", account: "24598120341", owner: "ዮሃንስ ክንዴ" }
+      ],
+      tasks: [
+        { id: 1, platform: "telegram", title: "Join @Enatsira Channel", url: "https://t.me/Enatsira", visited: false, claimed: false },
+        { id: 2, platform: "youtube", title: "Like Enat Sira YouTube Video", url: "https://youtube.com", visited: false, claimed: false },
+        { id: 3, platform: "tiktok", title: "Like Enat Sira TikTok Video", url: "https://tiktok.com", visited: false, claimed: false }
+      ],
+      requests: []
+    };
+
+    let tapCount = 0, tapTimer = null, receiptData = "", promoImgData = "", taskFilter = 'all', slideIdx = 0;
+    let pendingDeleteAction = null, pendingDeleteId = null;
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+        appState.userId = tg.initDataUnsafe.user.id;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem('enatSiraV9', JSON.stringify(appState));
+      renderAll();
+    }
+
+    function enforceLettersOnly(el) {
+      el.value = el.value.replace(/[^a-zA-Z\u1200-\u137F\s]/g, '');
+    }
+
+    function enforceDigitsOnly(el, maxLen) {
+      el.value = el.value.replace(/\D/g, '').slice(0, maxLen);
+    }
+
+    function maskPhone(p) {
+      const d = p.replace(/\D/g, '');
+      return d.length >= 4 ? d.slice(0, 4) + "******" : "0912******";
+    }
+
+    function registerUser() {
+      const name = document.getElementById('regName').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const pass = document.getElementById('regPassword').value.trim();
+
+      if (!name) return alert("እባክዎ ስምዎን በፊደል ብቻ ያስገቡ!");
+      if (!/^\d{10}$/.test(phone)) return alert("ስልክ ቁጥር በትክክል 10 ቁጥር መሆን አለበት (ምሳሌ: 0912345678)!");
+      if (!/^\d{1,6}$/.test(pass)) return alert("የይለፍ ቃል እስከ 6 ቁጥር ብቻ መሆን አለበት!");
+
+      appState.username = name;
+      appState.phone = phone;
+      appState.password = pass;
+      appState.registered = true;
+      saveState();
+      closeModal('registerModal');
+    }
+
+    function handleSecretAdminTap() {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
+      if (tapCount >= 10) {
+        tapCount = 0;
+        document.getElementById('adminPassModal').classList.remove('hidden');
+      }
+    }
+
+    function verifyAdmin() {
+      if (document.getElementById('adminPassInput').value === "46161962") {
+        closeModal('adminPassModal');
+        document.getElementById('adminPassInput').value = "";
+        switchTab('admin');
+      } else {
+        alert("የተሳሳተ የይለፍ ቃል!");
+      }
+    }
+
+    function requestProtectedDelete(action, id) {
+      pendingDeleteAction = action;
+      pendingDeleteId = id;
+      document.getElementById('deletePassInput').value = "";
+      document.getElementById('deleteAuthModal').classList.remove('hidden');
+    }
+
+    function confirmProtectedDelete() {
+      const pass = document.getElementById('deletePassInput').value.trim();
+      if (pass !== "18181481") {
+        return alert("የመደለዣ የይለፍ ቃል ትክክል አይደለም!");
+      }
+      closeModal('deleteAuthModal');
+
+      if (pendingDeleteAction === 'DELETE_REQUEST') {
+        appState.requests = appState.requests.filter(r => r.id !== pendingDeleteId);
+      } else if (pendingDeleteAction === 'CLEAR_PROCESSED_REQUESTS') {
+        appState.requests = appState.requests.filter(r => r.status === 'PENDING');
+      } else if (pendingDeleteAction === 'DELETE_FEEDBACK') {
+        appState.feedbacks = appState.feedbacks.filter(f => f.id !== pendingDeleteId);
+      } else if (pendingDeleteAction === 'CLEAR_ALL_FEEDBACKS') {
+        appState.feedbacks = [];
+      } else if (pendingDeleteAction === 'DELETE_TASK') {
+        appState.tasks = appState.tasks.filter(t => t.id !== pendingDeleteId);
+      } else if (pendingDeleteAction === 'DELETE_NOTIF') {
+        appState.notifications = appState.notifications.filter(n => n.id !== pendingDeleteId);
+      } else if (pendingDeleteAction === 'DELETE_BANK') {
+        appState.banks = appState.banks.filter(b => b.id !== pendingDeleteId);
+      } else if (pendingDeleteAction === 'CLEAR_SLIDES') {
+        appState.promo.slides = [];
+      }
+
+      pendingDeleteAction = null;
+      pendingDeleteId = null;
+      saveState();
+      alert("በተሳካ ሁኔታ ተሰርዟል (Deleted)!");
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function switchTab(tab) {
+      ['home', 'tasks', 'deposit', 'withdraw', 'guide', 'profile', 'admin'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        const nav = document.getElementById('nav-' + t);
+        if (nav) nav.classList.remove('active');
+      });
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      const activeNav = document.getElementById('nav-' + tab);
+      if (activeNav) activeNav.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function changeLanguage(lang) {
+      const map = {
+        am: ["እንኳን ደህና መጡ", "ዋና ተቀማጭ ሂሳብ", "ሊወጣ የሚችል የቀን ገቢ", "መነሻ", "ገቢ", "ወጪ", "አሰራር", "ፕሮፋይል"],
+        en: ["Welcome Back", "Main Balance", "Withdrawable Daily Income", "Home", "Deposit", "Withdraw", "Full Guide", "Profile"],
+        om: ["Baga Nagaan Dhuftan", "Herrega Ijoo", "Galii Guyyaa", "Mana", "Galchi", "Baasi", "Qajeelfama", "Profile"]
+      };
+      const v = map[lang] || map.am;
+      document.getElementById('lblWelcome').textContent = v[0];
+      document.getElementById('lblMainBal').textContent = v[1];
+      document.getElementById('lblDailyInc').textContent = v[2];
+      document.getElementById('navLblHome').textContent = v[3];
+      document.getElementById('navLblDeposit').textContent = v[4];
+      document.getElementById('navLblWithdraw').textContent = v[5];
+      document.getElementById('navLblGuide').textContent = v[6];
+      document.getElementById('navLblProfile').textContent = v[7];
+    }
+
+    function checkUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const uid = params.get('uid');
+      const tab = params.get('tab');
+      if (uid && /^\d+$/.test(uid)) appState.userId = Number(uid);
+      if (tab && ['home', 'deposit', 'withdraw', 'guide', 'profile', 'tasks'].includes(tab)) {
+        switchTab(tab);
+      }
+    }
+
+    function openNotifications() {
+      appState.unreadNotifs = 0;
+      saveState();
+      document.getElementById('notifModal').classList.remove('hidden');
+    }
+
+    function sendAdminNotification() {
+      const title = document.getElementById('admNotifTitle').value.trim();
+      const body = document.getElementById('admNotifMsg').value.trim();
+      if (!title || !body) return alert("ርዕስ እና መልእክት ያስገቡ!");
+      appState.notifications.unshift({
+        id: Date.now(),
+        title,
+        body,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      appState.unreadNotifs += 1;
+      document.getElementById('admNotifTitle').value = "";
+      document.getElementById('admNotifMsg').value = "";
+      saveState();
+      alert("ኖቲፊኬሽኑ ለሁሉም ተጠቃሚዎች ተልኳል!");
+    }
+
+    function updateDepositTimerUI() {
+      const depEl = document.getElementById('depCountdownText');
+      if (depEl && appState.depositStatus === "PENDING") {
+        const rem = Math.max(0, appState.depositDeadline - Date.now());
+        const m = Math.floor(rem / 60000);
+        const s = Math.floor((rem % 60000) / 1000);
+        depEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+    }
+
+    function startTimersAndSlider() {
+      setInterval(() => {
+        const diff = Math.max(0, appState.promo.endTime - Date.now());
+        document.getElementById('cdDays').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+        document.getElementById('cdHours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+        document.getElementById('cdMins').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+        document.getElementById('cdSecs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+        updateDepositTimerUI();
+      }, 1000);
+
+      setInterval(() => {
+        if (appState.promo.slides && appState.promo.slides.length > 1) {
+          slideIdx = (slideIdx + 1) % appState.promo.slides.length;
+          renderPromoSlider();
+        }
+      }, 3500);
+    }
+
+    function renderPromoSlider() {
+      const slides = appState.promo.slides || [];
+      const box = document.getElementById('promoSlideBox');
+      const dots = document.getElementById('promoDots');
+      if (slides.length === 0) {
+        box.classList.add('hidden');
+        dots.innerHTML = "";
+        return;
+      }
+      box.classList.remove('hidden');
+      document.getElementById('promoSlideImg').src = slides[slideIdx % slides.length];
+      dots.innerHTML = slides.map((_, i) => `<span class="dot ${i === (slideIdx % slides.length) ? 'active' : ''}"></span>`).join('');
+    }
+
+    function handleAdminPromoPhoto(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { promoImgData = ev.target.result; };
+      r.readAsDataURL(f);
+    }
+
+    function saveAdminPromo() {
+      const t = document.getElementById('admPromoTitle').value.trim();
+      const d = document.getElementById('admPromoDesc').value.trim();
+      const days = Number(document.getElementById('admTimerDuration').value) || 7;
+      if (t) appState.promo.title = t;
+      if (d) appState.promo.desc = d;
+      if (promoImgData) {
+        appState.promo.slides.unshift(promoImgData);
+        promoImgData = "";
+      }
+      appState.promo.endTime = Date.now() + (days * 86400 - 1) * 1000;
+      saveState();
+      alert("ማስታወቂያው እና ሰዓቱ ለሁሉም ተጠቃሚ ተለቋል!");
+    }
+
+    function addAdminBankAccount() {
+      const name = document.getElementById('admNewBankName').value.trim();
+      const account = document.getElementById('admNewBankAcc').value.trim();
+      const owner = document.getElementById('admNewBankOwner').value.trim() || "ዮሃንስ ክንዴ";
+      if (!name || !account) return alert("እባክዎ የባንኩን ስም እና አካውንት ቁጥር ያስገቡ!");
+      appState.banks.push({ id: Date.now(), name, account, owner });
+      document.getElementById('admNewBankName').value = "";
+      document.getElementById('admNewBankAcc').value = "";
+      saveState();
+      alert("አዲስ ባንክ / አካውንት ተጨምሯል!");
+    }
+
+    function selectDepositLevel(id) {
+      appState.selectedDepositLevel = id;
+      saveState();
+      switchTab('deposit');
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+      alert("Copied: " + txt);
+    }
+
+    function previewReceipt(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        receiptData = ev.target.result;
+        const previewImg = document.getElementById('receiptPreviewImg');
+        previewImg.src = receiptData;
+        previewImg.classList.remove('hidden');
+        document.getElementById('receiptUploadIcon').classList.add('hidden');
+        document.getElementById('receiptFileName').textContent = "✅ ፎቶው ተመርጧል: " + f.name;
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function submitDeposit() {
+      if (!receiptData) return alert("እባክዎ መጀመሪያ የክፍያ ስክሪን ሹት (Screenshot) ያስገቡ!");
+      const lvl = VIP_LEVELS.find(l => l.id === appState.selectedDepositLevel) || VIP_LEVELS[0];
+      const reqObj = {
+        id: Date.now(), type: "DEPOSIT", username: appState.username, phone: appState.phone,
+        levelId: lvl.id, levelName: lvl.name, amount: lvl.invest, receiptImg: receiptData, status: "PENDING"
+      };
+      try {
+        await fetch("/api/deposit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(reqObj)
+        });
+      } catch (e) {}
+
+      appState.requests.unshift(reqObj);
+      receiptData = "";
+      document.getElementById('receiptInput').value = "";
+      document.getElementById('receiptPreviewImg').classList.add('hidden');
+      document.getElementById('receiptUploadIcon').classList.remove('hidden');
+      document.getElementById('receiptFileName').textContent = "Tap to upload payment screenshot";
+      appState.depositStatus = "PENDING";
+      appState.depositDeadline = Date.now() + 15 * 60 * 1000;
+      saveState();
+      updateDepositTimerUI();
+    }
+
+    function handleReq(id, status) {
+      const r = appState.requests.find(x => x.id === id);
+      if (!r || r.status !== "PENDING") return;
+      r.status = status;
+      if (r.type === "DEPOSIT") {
+        appState.depositStatus = status;
+        if (status === "APPROVED") {
+          appState.activeLevel = r.levelId;
+          appState.mainBalance += r.amount;
+          const lvl = VIP_LEVELS.find(l => l.id === r.levelId);
+          if (lvl) { appState.withdrawable += lvl.daily; appState.totalEarned += lvl.daily; }
+        }
+      }
+      saveState();
+    }
+
+    async function submitWithdraw() {
+      const amt = Number(document.getElementById('withdrawAmountInput').value);
+      const acc = document.getElementById('withdrawAccountInput').value.trim();
+      const method = document.getElementById('withdrawMethod').value;
+      if (appState.activeLevel < 1) return alert("መጀመሪያ VIP 1 (500 ብር) ኢንቨስት ያድርጉ!");
+      if (amt < 100 || amt > appState.withdrawable) return alert("ዝቅተኛው 100 ብር ነው!");
+      if (!acc) return alert("አካውንት ቁጥር ያስገቡ!");
+
+      const reqObj = {
+        id: Date.now(), type: "WITHDRAW", username: appState.username, phone: appState.phone,
+        method, account: acc, amount: amt, status: "PENDING"
+      };
+      try {
+        await fetch("/api/withdraw", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(reqObj)
+        });
+      } catch (e) {}
+
+      appState.withdrawable -= amt;
+      appState.requests.unshift(reqObj);
+      saveState();
+      alert("Withdrawal Request Sent!");
+    }
+
+    function filterTasks(p) { taskFilter = p; renderTasks(); }
+    function openTask(id) {
+      const t = appState.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.visited = true;
+      saveState();
+      window.open(t.url, '_blank');
+    }
+    function claimTask(id) {
+      const t = appState.tasks.find(x => x.id === id);
+      if (!t || t.claimed) return;
+      if (!t.visited) return alert("መጀመሪያ ሊንኩን ከፍተው ላይክ/ጆይን ያድርጉ!");
+      t.claimed = true;
+      appState.withdrawable += 10;
+      appState.totalEarned += 10;
+      saveState();
+      alert("+10 ETB!");
+    }
+
+    function changeUserPassword() {
+      const oldP = document.getElementById('oldPassInput').value.trim();
+      const newP = document.getElementById('newPassInput').value.trim();
+      if (!/^\d{1,6}$/.test(newP)) return alert("አዲሱ የይለፍ ቃል እስከ 6 ቁጥር ብቻ መሆን አለበት!");
+      if (appState.password && oldP !== appState.password) {
+        return alert("የአሁኑ የይለፍ ቃል ትክክል አይደለም!");
+      }
+      appState.password = newP;
+      document.getElementById('oldPassInput').value = "";
+      document.getElementById('newPassInput').value = "";
+      saveState();
+      alert("የይለፍ ቃልዎ በተሳካ ሁኔታ ተቀይሯል!");
+    }
+
+    function sendUserFeedback() {
+      const msg = document.getElementById('userFeedbackInput').value.trim();
+      if (!msg) return alert("እባክዎ አስተያየትዎን ይጻፉ!");
+      appState.feedbacks.unshift({
+        id: Date.now(),
+        username: appState.username,
+        phone: appState.phone,
+        msg,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      document.getElementById('userFeedbackInput').value = "";
+      saveState();
+      alert("አስተያየትዎ ለአድሚን ተልኳል! እናመሰግናለን።");
+    }
+
+    function addAdminTask() {
+      const platform = document.getElementById('admTaskPlatform').value;
+      const title = document.getElementById('admTaskTitle').value.trim();
+      const url = document.getElementById('admTaskUrl').value.trim();
+      if (!title || !url) return;
+      appState.tasks.unshift({ id: Date.now(), platform, title, url, visited: false, claimed: false });
+      document.getElementById('admTaskTitle').value = "";
+      document.getElementById('admTaskUrl').value = "";
+      saveState();
+      alert("Task Added!");
+    }
+
+    function openZoom(src) {
+      document.getElementById('zoomedImg').src = src;
+      document.getElementById('zoomModal').classList.remove('hidden');
+    }
+
+    function copyReferralLink() { copyText(document.getElementById('referralLinkInput').value); }
+    function shareToTelegram() { window.open("https://t.me/share/url?url=" + encodeURIComponent(document.getElementById('referralLinkInput').value), "_blank"); }
+    function shareToWhatsApp() { window.open("https://wa.me/?text=" + encodeURIComponent(document.getElementById('referralLinkInput').value), "_blank"); }
+
+    function renderTasks() {
+      const list = taskFilter === 'all' ? appState.tasks : appState.tasks.filter(t => t.platform === taskFilter);
+      document.getElementById('tasksListContainer').innerHTML = list.map(t => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <span class="badge-gold">${t.platform.toUpperCase()}</span>
+            <div style="font-weight:700; font-size:13px; margin-top:4px;">${t.title}</div>
+            <div style="color:#10b981; font-size:12px;">+10 ETB</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button onclick="openTask(${t.id})" class="btn-copy">Open</button>
+            <button onclick="claimTask(${t.id})" class="btn-gold">${t.claimed ? 'Claimed' : 'Claim'}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      if (!appState.registered) document.getElementById('registerModal').classList.remove('hidden');
+
+      const currentLvlObj = VIP_LEVELS.find(l => l.id === appState.activeLevel);
+      const dailyIncomeAmt = currentLvlObj ? currentLvlObj.daily : 0;
+
+      document.getElementById('displayUsername').textContent = appState.username;
+      document.getElementById('displayPhone').textContent = maskPhone(appState.phone);
+      document.getElementById('mainBalanceVal').textContent = appState.mainBalance.toLocaleString();
+      document.getElementById('withdrawableVal').textContent = appState.withdrawable.toLocaleString();
+      document.getElementById('withdrawPageBal').textContent = appState.withdrawable.toLocaleString();
+      document.getElementById('totalEarnedVal').textContent = appState.totalEarned.toLocaleString();
+      document.getElementById('activeLevelText').textContent = appState.activeLevel > 0 ? "VIP " + appState.activeLevel : "—";
+
+      document.getElementById('profNameDisplay').textContent = appState.username;
+      document.getElementById('profPhoneDisplay').textContent = maskPhone(appState.phone);
+      document.getElementById('profLevelVal').textContent = appState.activeLevel > 0 ? currentLvlObj.name : "VIP 0 (Inactive)";
+      document.getElementById('profDailyVal').textContent = dailyIncomeAmt.toLocaleString() + " ETB / ቀን";
+      document.getElementById('userIdBadge').textContent = "ID: " + appState.userId;
+      document.getElementById('referralLinkInput').value = "https://t.me/Enatsira_bot?start=" + appState.userId;
+
+      const badge = document.getElementById('notifBadgeCount');
+      if (appState.unreadNotifs > 0) {
+        badge.textContent = appState.unreadNotifs;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      document.getElementById('notifListContainer').innerHTML = appState.notifications.length === 0
+        ? `<p class="text-muted">ምንም ማሳወቂያ የለም</p>`
+        : appState.notifications.map(n => `
+          <div style="background:#0b1315; border:1px solid #1e3137; padding:12px; border-radius:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+              <strong style="color:#10b981;">${n.title}</strong>
+              <span class="text-muted">${n.time}</span>
+            </div>
+            <p style="font-size:12px; color:#e5e7eb;">${n.body}</p>
+          </div>
+        `).join('');
+
+      const depArea = document.getElementById('depositStatusArea');
+      if (appState.depositStatus === "PENDING") {
+        depArea.innerHTML = `
+          <div class="alert-pending">
+            ⏳ <strong>ጥያቄው ተልኳል! አድሚን እስከሚያረጋግጥ ትንሽ ይጠብቁ</strong><br/>
+            በ <strong id="depCountdownText" style="font-size:17px; font-family:monospace; color:#fff;">15:00</strong> ደቂቃ ውስጥ Approve ወይም Reject ይሆንልዎታል።
+          </div>`;
+        updateDepositTimerUI();
+      } else if (appState.depositStatus === "REJECTED") {
+        depArea.innerHTML = `
+          <div class="alert-reject">
+            ❌ <strong>ጥያቄዎ ውድቅ ተደርጓል (Rejected)!</strong><br/>
+            እባክዎ ትክክለኛ የክፍያ ስክሪን ሹት (Screenshot) ወይም ወደ እኛ ገንዘብ የላኩበትን ስልክ ቁጥር በትክክል መርምረው ስክሪን ሹቱን በድጋሚ ይላኩ።
+          </div>`;
+      } else if (appState.depositStatus === "APPROVED") {
+        depArea.innerHTML = `
+          <div style="background:rgba(16,185,129,0.16); border:1.5px solid #10b981; color:#a7f3d0; padding:12px; border-radius:14px; font-size:12px; text-align:center;">
+            ✅ <strong>ዲፖዚትዎ ተረጋግጧል (Approved)!</strong>
+          </div>`;
+      } else {
+        depArea.innerHTML = "";
+      }
+
+      document.getElementById('promoTitleDisplay').textContent = appState.promo.title;
+      document.getElementById('promoDescDisplay').textContent = appState.promo.desc;
+      renderPromoSlider();
+
+      document.getElementById('homeLevelsContainer').innerHTML = VIP_LEVELS.map(l => `
+        <div class="level-card">
+          <div class="level-top">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="level-num">${l.id}</div>
+              <div>
+                <div style="font-weight:700; font-size:14px;">${l.name}</div>
+                <div class="text-muted">${l.invest.toLocaleString()} ETB</div>
+              </div>
+            </div>
+            <button onclick="selectDepositLevel(${l.id})" class="btn-gold">Deposit & Activate</button>
+          </div>
+          <div class="level-stats">
+            <div><div class="text-muted">Daily</div><strong style="color:#f59e0b;">${l.daily.toLocaleString()} ETB</strong></div>
+            <div><div class="text-muted">Monthly</div><strong>${l.monthly.toLocaleString()} ETB</strong></div>
+            <div><div class="text-muted">Yearly</div><strong style="color:#10b981;">${l.yearly.toLocaleString()} ETB</strong></div>
+          </div>
+        </div>
+      `).join('');
+
+      const sel = VIP_LEVELS.find(l => l.id === appState.selectedDepositLevel) || VIP_LEVELS[0];
+      document.getElementById('selectedDepositAmount').textContent = sel.invest.toLocaleString() + " ETB";
+      document.getElementById('depositLevelGrid').innerHTML = VIP_LEVELS.map(l => `
+        <button onclick="selectDepositLevel(${l.id})" style="background:${l.id === appState.selectedDepositLevel ? '#065f46' : '#0b1315'}; border:1px solid ${l.id === appState.selectedDepositLevel ? '#10b981' : '#1e3137'}; color:#fff; padding:10px; border-radius:12px; text-align:left; cursor:pointer;">
+          <div style="font-size:11px; color:#fcd34d;">Level ${l.id}</div>
+          <div style="font-weight:800; font-size:14px;">${l.invest.toLocaleString()} ETB</div>
+          <div style="font-size:11px; color:#a7f3d0;">Daily: ${l.daily} ETB</div>
+        </button>
+      `).join('');
+
+      // Dynamic Payment Accounts with Recipient Name (ዮሃንስ ክንዴ)
+      document.getElementById('paymentAccountsContainer').innerHTML = appState.banks.map(b => `
+        <div style="background:#0b1315; border:1px solid #1e3137; padding:12px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="text-muted">${b.name}</div>
+            <div style="font-weight:800; font-family:monospace; font-size:14px; margin:2px 0;">${b.account}</div>
+            <div style="font-size:11px; color:#fcd34d;">የሚተላለፍበት ስም፡ <strong>${b.owner}</strong></div>
+          </div>
+          <button onclick="copyText('${b.account}')" class="btn-copy">Copy</button>
+        </div>
+      `).join('');
+
+      document.getElementById('withdrawMethod').innerHTML = appState.banks.map(b =>
+        `<option value="${b.name}">${b.name}</option>`
+      ).join('');
+
+      document.getElementById('adminBankList').innerHTML = appState.banks.map(b => `
+        <div style="background:#0b1315; border:1px solid #1e3137; padding:8px 10px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <div>
+            <strong>${b.name}</strong>: ${b.account}<br/>
+            <span style="color:#fcd34d; font-size:11px;">ስም፡ ${b.owner}</span>
+          </div>
+          <button onclick="requestProtectedDelete('DELETE_BANK', ${b.id})" class="btn-del">Delete</button>
+        </div>
+      `).join('');
+
+      document.getElementById('adminNotifManageList').innerHTML = appState.notifications.map(n => `
+        <div style="background:#0b1315; border:1px solid #1e3137; padding:8px 10px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <span>${n.title}</span>
+          <button onclick="requestProtectedDelete('DELETE_NOTIF', ${n.id})" class="btn-del">Delete</button>
+        </div>
+      `).join('');
+
+      document.getElementById('adminTaskManageList').innerHTML = appState.tasks.map(t => `
+        <div style="background:#0b1315; border:1px solid #1e3137; padding:8px 10px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <span>[${t.platform.toUpperCase()}] ${t.title}</span>
+          <button onclick="requestProtectedDelete('DELETE_TASK', ${t.id})" class="btn-del">Delete</button>
+        </div>
+      `).join('');
+
+      document.getElementById('adminRequestsContainer').innerHTML = appState.requests.length === 0
+        ? `<p class="text-muted">No requests</p>`
+        : appState.requests.map(r => `
+          <div style="background:#0b1315; border:1px solid #1e3137; padding:12px; border-radius:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${r.type} • ${r.username}</strong>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="color:#f59e0b; font-size:11px;">${r.status}</span>
+                <button onclick="requestProtectedDelete('DELETE_REQUEST', ${r.id})" class="btn-del">Delete</button>
+              </div>
+            </div>
+            <div style="font-size:12px; margin:4px 0;">${r.amount.toLocaleString()} ETB (${r.phone})</div>
+            ${r.receiptImg ? `<img src="${r.receiptImg}" onclick="openZoom('${r.receiptImg}')" style="width:70px; height:70px; object-fit:cover; border-radius:8px; margin:6px 0; cursor:pointer;" />` : ''}
+            ${r.status === 'PENDING' ? `
+              <div style="display:flex; gap:8px; margin-top:6px;">
+                <button onclick="handleReq(${r.id}, 'APPROVED')" class="btn-emerald" style="padding:6px; font-size:12px;">Accept</button>
+                <button onclick="handleReq(${r.id}, 'REJECTED')" class="btn-copy" style="flex:1; color:#f87171;">Reject</button>
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+
+      document.getElementById('adminFeedbackContainer').innerHTML = appState.feedbacks.length === 0
+        ? `<p class="text-muted">ምንም አስተያየት የለም</p>`
+        : appState.feedbacks.map(f => `
+          <div style="background:#0b1315; border:1px solid #1e3137; padding:10px; border-radius:10px; font-size:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; color:#10b981; margin-bottom:4px;">
+              <strong>${f.username} (${f.phone})</strong>
+              <button onclick="requestProtectedDelete('DELETE_FEEDBACK', ${f.id})" class="btn-del">Delete</button>
+            </div>
+            <p>${f.msg}</p>
+          </div>
+        `).join('');
+
+      renderTasks();
+    }
+
+    checkUrlParams();
+    renderAll();
+    startTimersAndSlider();
+  </script>
+</body>
+</html>
