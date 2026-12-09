@@ -20,7 +20,6 @@
       padding-bottom: 95px;
       line-height: 1.4;
     }
-    /* Header */
     .top-header {
       position: sticky;
       top: 0;
@@ -99,7 +98,6 @@
       font-size: 12px;
       font-weight: 600;
     }
-    /* Main Container */
     .container {
       max-width: 480px;
       margin: 0 auto;
@@ -108,7 +106,6 @@
     .hidden { display: none !important; }
     .section-space > * + * { margin-top: 16px; }
 
-    /* Welcome Row */
     .welcome-row {
       display: flex;
       justify-content: space-between;
@@ -135,8 +132,6 @@
       padding: 5px 10px;
       border-radius: 99px;
     }
-
-    /* Emerald Balance Card */
     .emerald-card {
       background: linear-gradient(145deg, #059669 0%, #047857 55%, #064e3b 100%);
       border-radius: 22px;
@@ -163,16 +158,12 @@
       gap: 10px;
       font-size: 12px;
     }
-
-    /* Surface Card */
     .card {
       background: #132024;
       border: 1px solid #1e3137;
       border-radius: 18px;
       padding: 16px;
     }
-
-    /* Betting Sliding Promo & Countdown */
     .promo-card {
       background: linear-gradient(135deg, #172724 0%, #132024 60%, #231e14 100%);
       border: 1.5px solid rgba(245, 158, 11, 0.5);
@@ -251,8 +242,6 @@
       justify-content: space-between;
       padding: 4px 0;
     }
-
-    /* 4-Button Grid */
     .action-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -281,8 +270,6 @@
       font-size: 18px;
       margin-bottom: 10px;
     }
-
-    /* Buttons & Inputs */
     .btn-gold {
       background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
       color: #000;
@@ -335,8 +322,6 @@
       margin-top: 6px;
       margin-bottom: 10px;
     }
-
-    /* Alert Boxes */
     .alert-reject {
       background: rgba(239, 68, 68, 0.18);
       border: 1.5px solid #ef4444;
@@ -356,8 +341,6 @@
       text-align: center;
       line-height: 1.5;
     }
-
-    /* Investment Level Cards */
     .level-card {
       background: #132024;
       border: 1px solid #1e3137;
@@ -391,8 +374,6 @@
       font-size: 12px;
       text-align: center;
     }
-
-    /* Bottom Fixed Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -419,8 +400,6 @@
     }
     .nav-item.active { color: #10b981; }
     .nav-icon { font-size: 17px; }
-
-    /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -534,7 +513,6 @@
         <span class="bonus-pill">+500 ETB Bonus</span>
       </div>
 
-      <!-- Main Emerald Card -->
       <div class="emerald-card">
         <p id="lblMainBal" class="bal-label">ዋና ተቀማጭ ሂሳብ (Main Balance)</p>
         <h2 class="bal-amount"><span id="mainBalanceVal">500</span> ETB</h2>
@@ -586,7 +564,6 @@
         </div>
       </div>
 
-      <!-- Tasks & 4 Action Buttons -->
       <div>
         <h3 style="font-size:14px; font-weight:700;">Tasks / ተግባራት</h3>
         <div class="action-grid">
@@ -616,16 +593,14 @@
         </div>
       </div>
 
-      <!-- Full Guide Card -->
       <button onclick="switchTab('guide')" class="card" style="width:100%; display:flex; align-items:center; gap:12px; text-align:left; color:#fff; cursor:pointer;">
         <div class="icon-box" style="margin-bottom:0;">📘</div>
         <div>
-          <div style="font-weight:700; font-size:14px;">Full Guide</div>
+          <div style="font-weight:700; font-size:14px;">Full Guide & Statistics</div>
           <div class="text-muted">About the Work / ስለ ስራው</div>
         </div>
       </button>
 
-      <!-- Telegram Channel Join -->
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:rgba(14,165,233,0.4);">
         <div>
           <div style="font-weight:700; font-size:14px;">📢 @Enatsira</div>
@@ -634,7 +609,6 @@
         <a href="https://t.me/Enatsira" target="_blank" class="btn-gold" style="text-decoration:none;">Join Channel</a>
       </div>
 
-      <!-- Investment Levels -->
       <div>
         <h3 style="font-size:16px; font-weight:800; margin-bottom:4px;">Investment Levels</h3>
         <p class="text-muted" style="margin-bottom:12px;">10% Daily Return for 5 Years</p>
@@ -711,6 +685,16 @@
         <p class="text-muted" style="line-height:1.6;">
           <strong>Enat Sira</strong> በክሪፕቶ ከረንሲ ግዢና ሽያጭ ትርፍ ላይ የተመሰረተ በየቀኑ <strong>10% ቋሚ ትርፍ</strong> የሚከፍል እና ለ <strong>5 ዓመት</strong> በጀት የተበጀተለት ታማኝ ፕላትፎርም ነው።
         </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div style="background:#0b1315; padding:12px; border-radius:12px; text-align:center;">
+            <div class="text-muted">Active Users</div>
+            <strong style="color:#10b981; font-size:16px;">1,940+</strong>
+          </div>
+          <div style="background:#0b1315; padding:12px; border-radius:12px; text-align:center;">
+            <div class="text-muted">Daily Profit</div>
+            <strong style="color:#f59e0b; font-size:16px;">10%</strong>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -737,7 +721,6 @@
         </div>
       </div>
 
-      <!-- Referral Link Box -->
       <div class="card section-space">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong style="font-size:13px;">🔗 የሪፈራል ሊንክ (20% Bonus)</strong>
@@ -753,7 +736,6 @@
         </div>
       </div>
 
-      <!-- Change Password -->
       <div class="card">
         <h4 style="font-size:14px; font-weight:700; margin-bottom:8px;">🔒 የይለፍ ቃል መቀየሪያ (እስከ 6 ቁጥር ብቻ)</h4>
         <input id="oldPassInput" type="password" inputmode="numeric" maxlength="6" placeholder="የአሁኑ የይለፍ ቃል" class="input-box" oninput="enforceDigitsOnly(this, 6)" />
@@ -761,7 +743,6 @@
         <button onclick="changeUserPassword()" class="btn-emerald">የይለፍ ቃል ቀይር</button>
       </div>
 
-      <!-- Feedback / Comment -->
       <div class="card">
         <h4 style="font-size:14px; font-weight:700; margin-bottom:8px;">💬 አስተያየት መስጫ (Send Feedback)</h4>
         <textarea id="userFeedbackInput" rows="3" placeholder="አስተያየትዎን ወይም ጥያቄዎን እዚህ ይጻፉ..." class="input-box" style="resize:none;"></textarea>
@@ -774,6 +755,15 @@
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:#f59e0b;">
         <strong style="color:#f59e0b;">🛡️ Admin Panel</strong>
         <button onclick="switchTab('home')" class="btn-copy">Exit</button>
+      </div>
+
+      <!-- 0. Telegram Bot Direct Connection (No Server Needed) -->
+      <div class="card">
+        <h4 style="color:#10b981; margin-bottom:8px;">0. የቴሌግራም ቦት መቆጣጠሪያ (@Enatsira_bot)</h4>
+        <input id="admBotToken" type="password" placeholder="BotFather Token ያስገቡ" class="input-box" />
+        <input id="admAdminChatId" type="text" value="@YoniWebBotHub" placeholder="Admin Channel (@YoniWebBotHub)" class="input-box" />
+        <button onclick="saveBotConfig()" class="btn-gold" style="width:100%; padding:10px; margin-bottom:8px;">ቦቱን አገናኝ (Save Bot)</button>
+        <button onclick="syncChannelPostsToBot()" class="btn-emerald">📢 ከ @ethio_online_work_et ወደ ቦቱ አስተላልፍ</button>
       </div>
 
       <!-- 1. Broadcast Notification -->
@@ -807,7 +797,7 @@
         </div>
       </div>
 
-      <!-- 3. Flexible Bank & Account Manager (Any Bank Name + Account + Owner: ዮሃንስ ክንዴ) -->
+      <!-- 3. Flexible Bank & Account Manager -->
       <div class="card">
         <h4 style="color:#10b981; margin-bottom:8px;">3. የባንክ እና የክፍያ አካውንቶች መጨመሪያ</h4>
         <input id="admNewBankName" type="text" placeholder="የባንኩ ስም (ምሳሌ: Telebirr / Awash / CBE)" class="input-box" />
@@ -892,7 +882,7 @@
       { id: 12, name: "VIP 12 - Royal Crown", invest: 40000, daily: 4000, monthly: 120000, yearly: 1460000 }
     ];
 
-    let appState = JSON.parse(localStorage.getItem('enatSiraV9')) || {
+    let appState = JSON.parse(localStorage.getItem('enatSiraFinalV11')) || {
       registered: false,
       userId: Math.floor(100000 + Math.random() * 900000),
       username: "EnatMember",
@@ -905,6 +895,10 @@
       selectedDepositLevel: 1,
       depositStatus: "NONE",
       depositDeadline: 0,
+      botToken: "",
+      adminChannel: "@YoniWebBotHub",
+      lastUpdateId: 0,
+      knownBotUsers: [],
       promo: {
         title: "የ 20,000 ብር ታላቅ የሽልማት ውድድር!",
         desc: "እስከ 10,000 ብር ዲፖዚት ለሚያደርጉ ልዩ ሽልማት።",
@@ -939,11 +933,14 @@
       tg.expand();
       if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
         appState.userId = tg.initDataUnsafe.user.id;
+        if (!appState.knownBotUsers.includes(appState.userId)) {
+          appState.knownBotUsers.push(appState.userId);
+        }
       }
     }
 
     function saveState() {
-      localStorage.setItem('enatSiraV9', JSON.stringify(appState));
+      localStorage.setItem('enatSiraFinalV11', JSON.stringify(appState));
       renderAll();
     }
 
@@ -1076,6 +1073,93 @@
       }
     }
 
+    // ==================== DIRECT TELEGRAM BOT BRIDGE ====================
+    function saveBotConfig() {
+      appState.botToken = document.getElementById('admBotToken').value.trim();
+      appState.adminChannel = document.getElementById('admAdminChatId').value.trim() || "@YoniWebBotHub";
+      saveState();
+      alert("የቴሌግራም ቦት መረጃ ተቀምጧል!");
+    }
+
+    async function sendToTelegramAdmin(text, base64Img) {
+      if (!appState.botToken) return;
+      const urlBase = `https://api.telegram.org/bot${appState.botToken}`;
+      try {
+        if (base64Img && base64Img.includes(",")) {
+          const blob = await (await fetch(base64Img)).blob();
+          const fd = new FormData();
+          fd.append("chat_id", appState.adminChannel);
+          fd.append("photo", blob, "receipt.jpg");
+          fd.append("caption", text);
+          await fetch(`${urlBase}/sendPhoto`, { method: "POST", body: fd });
+        } else {
+          await fetch(`${urlBase}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: appState.adminChannel, text })
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function syncChannelPostsToBot() {
+      if (!appState.botToken) return alert("መጀመሪያ BotFather Token ያስገቡ!");
+      const urlBase = `https://api.telegram.org/bot${appState.botToken}`;
+      const appLink = window.location.href.split("?")[0];
+      try {
+        const res = await fetch(`${urlBase}/getUpdates?offset=${appState.lastUpdateId + 1}`);
+        const data = await res.json();
+        if (!data.ok) return alert("ቦቱን ማግኘት አልተቻለም፣ ቶክኑን ያረጋግጡ!");
+
+        const channelPosts = [];
+        for (const u of data.result) {
+          appState.lastUpdateId = Math.max(appState.lastUpdateId, u.update_id);
+          if (u.message && u.message.from && !appState.knownBotUsers.includes(u.message.from.id)) {
+            appState.knownBotUsers.push(u.message.from.id);
+          }
+          if (u.channel_post && (u.channel_post.chat.username || "").toLowerCase() === "ethio_online_work_et") {
+            channelPosts.push(u.channel_post);
+          }
+        }
+
+        const kb = {
+          inline_keyboard: [
+            [{ text: "🟢 Open Rewards App", web_app: { url: `${appLink}?tab=home` } }],
+            [
+              { text: "💰 Deposit", web_app: { url: `${appLink}?tab=deposit` } },
+              { text: "💸 Withdraw", web_app: { url: `${appLink}?tab=withdraw` } }
+            ],
+            [
+              { text: "📊 Statistics", web_app: { url: `${appLink}?tab=guide` } },
+              { text: "👥 Referral", web_app: { url: `${appLink}?tab=profile` } }
+            ]
+          ]
+        };
+
+        let sentCount = 0;
+        for (const post of channelPosts) {
+          for (const uid of appState.knownBotUsers) {
+            await fetch(`${urlBase}/copyMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chat_id: uid,
+                from_chat_id: post.chat.id,
+                message_id: post.message_id,
+                reply_markup: kb
+              })
+            });
+            sentCount++;
+          }
+        }
+        saveState();
+        alert(`ተጠናቋል! ${channelPosts.length} የቻናል ፖስቶች ለ ${appState.knownBotUsers.length} ተጠቃሚዎች ተልከዋል።`);
+      } catch (e) {
+        alert("ስህተት ተፈጥሯል፤ ቦቱ @ethio_online_work_et ላይ Admin መሆኑን ያረጋግጡ።");
+      }
+    }
+
+    // ==================== NOTIFICATIONS & TIMERS ====================
     function openNotifications() {
       appState.unreadNotifs = 0;
       saveState();
@@ -1209,13 +1293,9 @@
         id: Date.now(), type: "DEPOSIT", username: appState.username, phone: appState.phone,
         levelId: lvl.id, levelName: lvl.name, amount: lvl.invest, receiptImg: receiptData, status: "PENDING"
       };
-      try {
-        await fetch("/api/deposit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(reqObj)
-        });
-      } catch (e) {}
+
+      const msg = `💰 አዲስ የዲፖዚት ጥያቄ (Deposit)\n👤 ስም: ${reqObj.username}\n📞 ስልክ: ${reqObj.phone}\n🏆 ደረጃ: ${reqObj.levelName}\n💵 መጠን: ${reqObj.amount} ETB`;
+      await sendToTelegramAdmin(msg, receiptData);
 
       appState.requests.unshift(reqObj);
       receiptData = "";
@@ -1257,13 +1337,8 @@
         id: Date.now(), type: "WITHDRAW", username: appState.username, phone: appState.phone,
         method, account: acc, amount: amt, status: "PENDING"
       };
-      try {
-        await fetch("/api/withdraw", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(reqObj)
-        });
-      } catch (e) {}
+      const msg = `🏦 የወጪ ጥያቄ (Withdraw)\n👤 ስም: ${reqObj.username}\n📞 ስልክ: ${reqObj.phone}\n💳 ባንክ: ${method}\n🔢 አካውንት: ${acc}\n💵 መጠን: ${amt} ETB`;
+      await sendToTelegramAdmin(msg, null);
 
       appState.withdrawable -= amt;
       appState.requests.unshift(reqObj);
@@ -1304,7 +1379,7 @@
       alert("የይለፍ ቃልዎ በተሳካ ሁኔታ ተቀይሯል!");
     }
 
-    function sendUserFeedback() {
+    async function sendUserFeedback() {
       const msg = document.getElementById('userFeedbackInput').value.trim();
       if (!msg) return alert("እባክዎ አስተያየትዎን ይጻፉ!");
       appState.feedbacks.unshift({
@@ -1314,6 +1389,7 @@
         msg,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
+      await sendToTelegramAdmin(`💬 አዲስ አስተያየት (Feedback)\n👤 ${appState.username} (${appState.phone}):\n${msg}`, null);
       document.getElementById('userFeedbackInput').value = "";
       saveState();
       alert("አስተያየትዎ ለአድሚን ተልኳል! እናመሰግናለን።");
@@ -1377,6 +1453,9 @@
       document.getElementById('profDailyVal').textContent = dailyIncomeAmt.toLocaleString() + " ETB / ቀን";
       document.getElementById('userIdBadge').textContent = "ID: " + appState.userId;
       document.getElementById('referralLinkInput').value = "https://t.me/Enatsira_bot?start=" + appState.userId;
+
+      document.getElementById('admBotToken').value = appState.botToken || "";
+      document.getElementById('admAdminChatId').value = appState.adminChannel || "@YoniWebBotHub";
 
       const badge = document.getElementById('notifBadgeCount');
       if (appState.unreadNotifs > 0) {
@@ -1454,7 +1533,6 @@
         </button>
       `).join('');
 
-      // Dynamic Payment Accounts with Recipient Name (ዮሃንስ ክንዴ)
       document.getElementById('paymentAccountsContainer').innerHTML = appState.banks.map(b => `
         <div style="background:#0b1315; border:1px solid #1e3137; padding:12px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
           <div>
