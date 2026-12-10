@@ -757,7 +757,7 @@
         <button onclick="switchTab('home')" class="btn-copy">Exit</button>
       </div>
 
-      <!-- 0. Telegram Bot Direct Connection (No Server Needed) -->
+      <!-- 0. Telegram Bot Direct Connection -->
       <div class="card">
         <h4 style="color:#10b981; margin-bottom:8px;">0. የቴሌግራም ቦት መቆጣጠሪያ (@Enatsira_bot)</h4>
         <input id="admBotToken" type="password" placeholder="BotFather Token ያስገቡ" class="input-box" />
@@ -882,7 +882,7 @@
       { id: 12, name: "VIP 12 - Royal Crown", invest: 40000, daily: 4000, monthly: 120000, yearly: 1460000 }
     ];
 
-    let appState = JSON.parse(localStorage.getItem('enatSiraFinalV11')) || {
+    let appState = JSON.parse(localStorage.getItem('enatSiraCleanV1')) || {
       registered: false,
       userId: Math.floor(100000 + Math.random() * 900000),
       username: "EnatMember",
@@ -940,7 +940,7 @@
     }
 
     function saveState() {
-      localStorage.setItem('enatSiraFinalV11', JSON.stringify(appState));
+      localStorage.setItem('enatSiraCleanV1', JSON.stringify(appState));
       renderAll();
     }
 
@@ -1073,7 +1073,6 @@
       }
     }
 
-    // ==================== DIRECT TELEGRAM BOT BRIDGE ====================
     function saveBotConfig() {
       appState.botToken = document.getElementById('admBotToken').value.trim();
       appState.adminChannel = document.getElementById('admAdminChatId').value.trim() || "@YoniWebBotHub";
@@ -1107,7 +1106,7 @@
       const urlBase = `https://api.telegram.org/bot${appState.botToken}`;
       const appLink = window.location.href.split("?")[0];
       try {
-        const res = await fetch(`${urlBase}/getUpdates?offset=${appState.lastUpdateId + 1}`);
+        const res = await fetch(`${urlBase}/getUpdates?offset=${appState.lastUpdateId + 1}&allowed_updates=["message","channel_post"]`);
         const data = await res.json();
         if (!data.ok) return alert("ቦቱን ማግኘት አልተቻለም፣ ቶክኑን ያረጋግጡ!");
 
@@ -1136,7 +1135,6 @@
           ]
         };
 
-        let sentCount = 0;
         for (const post of channelPosts) {
           for (const uid of appState.knownBotUsers) {
             await fetch(`${urlBase}/copyMessage`, {
@@ -1149,7 +1147,6 @@
                 reply_markup: kb
               })
             });
-            sentCount++;
           }
         }
         saveState();
@@ -1159,7 +1156,6 @@
       }
     }
 
-    // ==================== NOTIFICATIONS & TIMERS ====================
     function openNotifications() {
       appState.unreadNotifs = 0;
       saveState();
